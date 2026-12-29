@@ -4,7 +4,10 @@
 //  구글/이메일 로그인과 온라인(다른 플레이어·음성·채팅)이 켜집니다.
 // ============================================================
 export const firebaseConfig = {
-  apiKey: '', authDomain: '', databaseURL: '', projectId: '', appId: ''
+  apiKey: 'AIzaSyB2p0b3dX_lky0OsxPg-JHJqXRlSo1s5NM', authDomain: 'the-game-of-earth-2711c.firebaseapp.com',
+  databaseURL: 'https://the-game-of-earth-2711c-default-rtdb.asia-southeast1.firebasedatabase.app',
+  projectId: 'the-game-of-earth-2711c', storageBucket: 'the-game-of-earth-2711c.firebasestorage.app',
+  messagingSenderId: '596017989473', appId: '1:596017989473:web:48c1571af2d8159874a720'
 };
 export const CONFIG = {
   // 지도: OpenStreetMap 벡터 타일(매주 갱신). 앞의 주소가 실패하면 다음 주소를 시도
