@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>The Game Of Earth</title>
+<meta name="description" content="실제 지도와 실시간 날씨로 만든 한국을 걷는 3D 온라인 게임">
+<meta name="theme-color" content="#0b0d10">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/ui/icon-192.png">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three/three.module.js","three/addons/":"./vendor/three/addons/","three/examples/jsm/":"./vendor/three/addons/"}}</script>
+</head>
+<body>
+<canvas id="c" tabindex="-1"></canvas>
+<div id="labels" aria-live="polite"></div>
+<div id="hud" hidden></div>
+<button id="corner" hidden aria-label="화면 메뉴 보이기"></button>
+<div id="stick" hidden><i></i></div>
+<div id="modal" hidden></div>
+<main id="front"></main>
+<div id="toast" role="status"></div>
+<noscript>자바스크립트를 켜 주세요.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

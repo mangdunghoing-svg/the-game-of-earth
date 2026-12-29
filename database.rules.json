@@ -1,0 +1,9 @@
+{
+  "rules": {
+    "users": { "$uid": { ".read": "auth != null && auth.uid === $uid", ".write": "auth != null && auth.uid === $uid", ".validate": "newData.hasChildren(['name','cm']) && newData.child('name').isString() && newData.child('name').val().length <= 12 && newData.child('cm').isNumber() && newData.child('cm').val() >= 100 && newData.child('cm').val() <= 230" } },
+    "looks": { ".read": "auth != null", "$uid": { ".write": "auth != null && auth.uid === $uid", ".validate": "newData.child('l').isString() && newData.child('l').val().length < 8000" } },
+    "w": { "$cell": { ".read": "auth != null", "$uid": { ".write": "auth != null && auth.uid === $uid", ".validate": "newData.hasChildren(['n','a','o','t']) && newData.child('n').val().length <= 12" } } },
+    "chat": { "$cell": { ".read": "auth != null", ".indexOn": ["t"], "$m": { ".write": "auth != null && ((!data.exists() && newData.child('u').val() === auth.uid) || (data.exists() && !newData.exists() && data.child('u').val() === auth.uid))", ".validate": "newData.child('m').isString() && newData.child('m').val().length <= 160 && newData.child('n').val().length <= 12" } } },
+    "rtc": { "$uid": { ".read": "auth != null && auth.uid === $uid", "$m": { ".write": "auth != null && ((!data.exists() && newData.child('from').val() === auth.uid) || (data.exists() && !newData.exists() && auth.uid === $uid))" } } }
+  }
+}
