@@ -26,7 +26,7 @@ export const CONFIG = {
   firebaseSDK: 'https://www.gstatic.com/firebasejs/12.6.0/',
   korea: { s: 33.0, n: 38.62, w: 124.5, e: 131.95 },
   // 브이월드(국토교통부) 웹지엘 3D지도 API 인증키: 실제 3D 건물. 등록한 사이트 주소에서만 쓸 수 있는 공개용 키
-  vworldKey: '',
+  vworldKey: '579AACE9-D184-4571-A84B-92E5B63C45F4',
   iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
 };
 export const online = () => !!(firebaseConfig.apiKey && firebaseConfig.databaseURL);
