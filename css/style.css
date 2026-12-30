@@ -48,3 +48,6 @@ input[type=range]{width:100%;height:28px;accent-color:var(--hot);background:none
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 .btn{white-space:nowrap;flex-shrink:0}#modal .map-q,#modal input[type=search]{background-color:#12181d}
+
+#vwc{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(6px,env(safe-area-inset-bottom));z-index:3;font-size:11px;line-height:1.3;color:rgba(255,255,255,.82);text-shadow:0 1px 2px rgba(0,0,0,.8);pointer-events:none}
+#vwc[hidden]{display:none}

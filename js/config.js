@@ -25,8 +25,10 @@ export const CONFIG = {
   voiceCDN: 'https://cdn.jsdelivr.net/npm/', ortCDN: 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/',
   firebaseSDK: 'https://www.gstatic.com/firebasejs/12.6.0/',
   korea: { s: 33.0, n: 38.62, w: 124.5, e: 131.95 },
+  // 브이월드(국토교통부) 웹지엘 3D지도 API 인증키: 실제 3D 건물. 등록한 사이트 주소에서만 쓸 수 있는 공개용 키
+  vworldKey: '',
   iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
 };
 export const online = () => !!(firebaseConfig.apiKey && firebaseConfig.databaseURL);
 // 개발용: 로컬에서만 ?mock=1 로 가짜 지도 서버 사용
-if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new URLSearchParams(location.search).has('mock')) Object.assign(CONFIG, { vectorTileJSON: [location.origin + '/mock/planet'], elevation: location.origin + '/mock/elev/{z}/{x}/{y}.png', weather: location.origin + '/mock/weather', weather2: location.origin + '/mock/weather2', humanAssets: location.origin + '/ara/', search: location.origin + '/mock/search', voiceCDN: location.origin + '/voice/', ortCDN: location.origin + '/lab/node_modules/onnxruntime-web/dist/' });
+if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname) && new URLSearchParams(location.search).has('mock')) { if (!/[?&]on\b/.test(location.search)) firebaseConfig.apiKey = ''; Object.assign(CONFIG, { vworldKey: /[?&]vw\b/.test(location.search) ? 'mock' : '', vworldMock: 1, vectorTileJSON: [location.origin + '/mock/planet'], elevation: location.origin + '/mock/elev/{z}/{x}/{y}.png', weather: location.origin + '/mock/weather', weather2: location.origin + '/mock/weather2', humanAssets: location.origin + '/ara/', search: location.origin + '/mock/search', voiceCDN: location.origin + '/voice/', ortCDN: location.origin + '/lab/node_modules/onnxruntime-web/dist/' }); }

@@ -16,7 +16,7 @@ export async function loadSurfaces(renderer, size, base = 'assets/tex/', onp) {
   await Promise.all(LAYERS.flatMap((nm, i) => [[C, 'c'], [N, 'n']].map(async ([T, k]) => { const im = await createImageBitmap(await (await fetch(`${base}${nm}_${k}.webp`)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' }); g.drawImage(im, 0, 0, size, size); T.image.data.set(g.getImageData(0, 0, size, size).data, size * size * 4 * i); im.close(); onp?.(++n / 32); })));
   C.needsUpdate = N.needsUpdate = true; U.uSurfC.value = C; U.uSurfN.value = N;
 }
-const COMMON = /* glsl */`
+export const COMMON = /* glsl */`
 uniform float uTime,uLit,uCity,uNight,uDayL,uWet,uRain,uSnow,uSeason,uContour,uReflY,uReflOn,uSkyT,uFog,uFogH,uClipY,uLampY; uniform vec3 uCam,uSunDir,uFogC; uniform vec4 uTrackO,uSimO,uLampO; uniform mat4 uReflM;
 uniform highp sampler2DArray uSurfC,uSurfN; uniform sampler2D uTrack,uSim,uLamp,uRefl,uSkyA,uSkyB; varying vec3 vW;
 float h11(float p){p=fract(p*.1031);p*=p+33.33;p*=p+p;return fract(p);} float h21(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);} vec2 h22(vec2 p){vec3 q=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));q+=dot(q,q.yzx+33.33);return fract((q.xx+q.yz)*q.zy);}
@@ -98,6 +98,8 @@ export function makeHooks(csm) {
   const gProto = {}; H.ground = (mask, S) => { const m = land('ground', { uniforms: { uMask: { value: mask }, uCS: { value: S } } }); return m; };
   H.mark = H.world(new THREE.MeshStandardMaterial({ roughness: .7, transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false }), { key: 'mark', vp: 'attribute float aM; varying float vM; attribute vec2 aUv; varying vec2 vMU;', v: '\n vM=aM; vMU=aUv;', fp: 'varying float vM; varying vec2 vMU;', map: `float wr=smoothstep(.22,.55,fbm3(vW.xz*2.6)+.35*vn(vW.xz*17.)); vec3 lc=vM<.5?vec3(.80):vM<1.5?vec3(.80,.52,.08):vec3(.84); diffuseColor.rgb=lc*(1.-.4*uWet); vec3 tq=trackAt(vW.xz).rgb; float sm=snowMask(vW,1.)*(1.-.8*tq.r); diffuseColor.a=mix(.35,.93,wr)*(1.-sm)*smoothstep(420.,160.,distance(uCam,vW)); float fl=smoothstep(.0022,.0105,filmAt(vW.xz)); film_=fl;`, rough: 'roughnessFactor=mix(mix(.62,.3,uWet),.05,fl);', noSnow: true, normal: ' ' });
 
+  // 브이월드 건물을 볼 때: 게임 건물은 그림자만 남긴다
+  H.ghost = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); H.ghost.shadowSide = THREE.DoubleSide;
   // ---------- 건물 외벽 ----------
   H.facade = H.world(new THREE.MeshStandardMaterial({ roughness: .8, metalness: 0, shadowSide: THREE.DoubleSide }), {
     key: 'facade', vp: 'attribute vec2 aDim; attribute vec4 aB; varying vec2 vF; varying vec2 vDim; flat varying vec4 vB; varying vec3 vNw;', v: '\n vF=uv; vDim=aDim; vB=aB; vNw=normalize(mat3(modelMatrix)*normal);',

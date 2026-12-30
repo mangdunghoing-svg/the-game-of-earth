@@ -1,0 +1,16 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>브이월드 3D 지도</title><style>html,body,#vmap{margin:0;width:100%;height:100%;overflow:hidden;background:#000}</style></head><body><div id="vmap"></div>
+<script>
+// 브이월드 웹지엘 3D지도 API 3.0 (공식 스크립트)을 이 문서 안에서만 불러온다.
+var q = new URLSearchParams(location.search), src = q.get('mock') && /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? '/mock/vworld.js' : 'https://map.vworld.kr/js/webglMapInit.js.do?version=3.0&apiKey=' + encodeURIComponent(q.get('key') || '') + '&domain=' + encodeURIComponent(location.origin);
+window.alert = function (m) { window.__err = String(m); };
+document.write('<script src="' + src + '"><\/script>');
+</script>
+<script>
+window.boot = function (lon, lat) {
+  if (!window.vw || !vw.Map) throw new Error(window.__err || '브이월드 지도를 불러오지 못했습니다');
+  var map = window.map3d = new vw.Map();
+  map.setOption({ mapId: 'vmap', initPosition: new vw.CameraPosition(new vw.CoordZ(lon, lat, 600), new vw.Direction(0, -90, 0)), logo: true, navigation: false });
+  map.setMapId('vmap'); map.setInitPosition(new vw.CameraPosition(new vw.CoordZ(lon, lat, 600), new vw.Direction(0, -90, 0))); map.setLogoVisible && map.setLogoVisible(true); map.setNavigationZoomVisible && map.setNavigationZoomVisible(false);
+  vw.ws3dInitCallBack = function () { window.__ready = 1; }; map.start(); return map;
+};
+</script></body></html>
