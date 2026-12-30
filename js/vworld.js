@@ -11,9 +11,9 @@ float z=exp2(r*czm_log2FarDepthFromNearPlusOne)-1.+a;
 #else
 float z=a*b/(b-r*(b-a));
 #endif
-float n=(r>=1.||r<=0.)?1.:clamp(log2(1.+z)/log2(1.+${FAR}.),0.,.999);float v=floor(n*16777215.+.5);float h=floor(v/65536.);v-=h*65536.;float m=floor(v/256.);gl_FragColor=vec4(vec3(h,m,v-m*256.)/255.,1.);}`;
+if(r>=1.||r<=0.){gl_FragColor=vec4(1.);return;}float n=clamp(log2(1.+z)/log2(1.+${FAR}.),0.,.995);float v=floor(n*16777215.);float h=floor(v/65536.);v-=h*65536.;float m=floor(v/256.);gl_FragColor=vec4(vec3(h,m,v-m*256.)/255.,1.);}`;
 const READ = /* glsl */`uniform sampler2D uVW;uniform vec2 uVWs;
-float vwZ(ivec2 p){vec3 c=floor(texelFetch(uVW,p,0).rgb*255.+.5);float n=dot(c,vec3(65536.,256.,1.))/16777215.;return n>.9995?1e6:exp2(n*log2(1.+${FAR}.))-1.;}`;
+float vwZ(ivec2 p){vec3 c=floor(texelFetch(uVW,p,0).rgb*255.+.5);float n=dot(c,vec3(65536.,256.,1.))/16777215.;return n>.997?1e6:exp2(n*log2(1.+${FAR}.))-1.;}`;
 export const VW = { uVW: { value: null }, uVWs: { value: new THREE.Vector2(1, 1) }, uVWon: { value: 0 }, uVWr: { value: new THREE.Vector2(1, 1) } };
 export const VW_READ = READ;
 export class VWorld {
@@ -44,8 +44,7 @@ export class VWorld {
       vec3 P(ivec2 p,float z){vec2 q=((vec2(p)+.5)/uVWs)*2.-1.;return uCM*vec3(q*uTan*z,-z)+uCam;}
       void main(){ivec2 S=ivec2(uVWs);ivec2 p=ivec2(clamp(vUv,vec2(0.),vec2(.99999))*uVWs);float z=vwZ(p);if(z>9e5)discard;vW=P(p,z);if(dot(uInP.xy,uInP.xy)>.5&&dot(vW.xz,uInP.xy)-uInP.z<2.5&&z<uInP.w)discard;
         ivec2 a=ivec2(min(p.x+1,S.x-1),p.y),b=ivec2(max(p.x-1,0),p.y),c=ivec2(p.x,min(p.y+1,S.y-1)),d=ivec2(p.x,max(p.y-1,0));float za=vwZ(a),zb=vwZ(b),zc=vwZ(c),zd=vwZ(d);vec3 dx=abs(za-z)<abs(zb-z)?P(a,za)-vW:vW-P(b,zb),dy=abs(zc-z)<abs(zd-z)?P(c,zc)-vW:vW-P(d,zd);vec3 n=cross(dx,dy);float nl=length(n);n=nl>1e-9?n/nl:normalize(uCam-vW);
-        vec3 t=texelFetch(uVW,p+ivec2(0,S.y),0).rgb;vec3 al=pow(t,vec3(2.2));float l=dot(al,vec3(.2126,.7152,.0722));
-        /* 항공사진에 이미 들어 있는 그늘이 겹쳐 새까매지지 않게 어두운 쪽만 살짝 들어 올린다 */ al*=mix(1.9,1.,smoothstep(.0,.16,l));al+=.012;
+        vec3 t=texelFetch(uVW,p+ivec2(0,S.y),0).rgb;/* 항공사진 특유의 과한 색과 새까만 그늘만 눅여 게임 빛과 어울리게 보여 준다 */float Y=dot(t,vec3(.299,.587,.114));t=mix(vec3(Y),t,mix(.40,.80,smoothstep(.12,.60,Y)));t.b=min(t.b,max(t.r,t.g)*1.16+.02);t=pow(max(t,0.),vec3(.80))*.90+.045;vec3 al=pow(t,vec3(2.2));float l=dot(al,vec3(.2126,.7152,.0722));
         float up=clamp(n.y,0.,1.),sm=uSnow>0.?snowMask(vW,n.y):0.;al=mix(al*(1.-.28*uWet),vec3(.84,.88,.93),sm);
         vec3 amb=(skyL(normalize(n+vec3(0.,.75,0.)))*.62+skyL(vec3(0.,1.,0.))*.18+uFogC*.30*(1.-uNight*.8));float nd=dot(n,uSunDir);float sun=smoothstep(-.12,.9,nd)*.8+.10*step(0.,nd);vec3 o=al*(amb*.95+uSunC*.3183*sun*1.05);
         o+=al*(lampL(vW,n)+uNight*uCity*vec3(.040,.036,.038)*(.55+.45*n.y)*(1.+.8*smoothstep(60.,4.,vW.y-uLampY)));
